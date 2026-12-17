@@ -1,9 +1,8 @@
 import { Access, PayloadRequest } from '@/types'
 
-import type z from 'zod'
+import type * as z from 'zod'
 import type { Response } from 'express'
 
-import { ZodError } from 'zod'
 import { ApiError } from '@/errors'
 
 type ParsedQs = Record<string, string>
@@ -15,8 +14,8 @@ export interface Request<B = any, Q extends ParsedQs = ParsedQs, U = any>
 }
 
 interface Options<
-  BSchema extends z.ZodTypeAny | undefined = undefined,
-  QSchema extends z.ZodTypeAny | undefined = undefined,
+  BSchema extends z.ZodType<any> | undefined = undefined,
+  QSchema extends z.ZodType<any> | undefined = undefined,
 > {
   access?: Access
   querySchema?: QSchema
@@ -25,14 +24,14 @@ interface Options<
 
 export function handler<
   U = any,
-  BSchema extends z.ZodTypeAny | undefined = undefined,
-  QSchema extends z.ZodTypeAny | undefined = undefined,
+  BSchema extends z.ZodType<any> | undefined = undefined,
+  QSchema extends z.ZodType<any> | undefined = undefined,
   R = unknown,
 >(
   callback: (
     req: Request<
-      BSchema extends z.ZodTypeAny ? z.infer<BSchema> : unknown,
-      QSchema extends z.ZodTypeAny ? z.infer<QSchema> : ParsedQs,
+      BSchema extends z.ZodType<any> ? z.infer<BSchema> : unknown,
+      QSchema extends z.ZodType<any> ? z.infer<QSchema> : ParsedQs,
       U
     >,
   ) => Promise<R>,
@@ -60,8 +59,8 @@ export function handler<
       }
 
       const typedReq = req as Request<
-        BSchema extends z.ZodTypeAny ? z.infer<BSchema> : unknown,
-        QSchema extends z.ZodTypeAny ? z.infer<QSchema> : ParsedQs,
+        BSchema extends z.ZodType<any> ? z.infer<BSchema> : unknown,
+        QSchema extends z.ZodType<any> ? z.infer<QSchema> : ParsedQs,
         U
       >
       const data = await callback(typedReq)
@@ -73,7 +72,8 @@ export function handler<
 }
 
 export const processError = (res: Response, error: any) => {
-  if (error.name === 'ZodError' || error instanceof ZodError) {
+  // by name, not instanceof: zod is a peer dependency and the consumer's copy throws the error
+  if (error?.name === 'ZodError') {
     res.status(400).json({ errors: error.issues })
   } else if (error instanceof ApiError) {
     res.status(error.status).json({ message: error.message })

@@ -9,6 +9,7 @@ export default defineConfig({
   plugins: [
     dts({
       exclude: ['**/*.test.ts'],
+      rollupTypes: true,
     }),
   ],
   resolve: {

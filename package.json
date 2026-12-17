@@ -43,7 +43,7 @@
     "vite": "^5.2.0",
     "vite-plugin-dts": "^3.9.1",
     "vitest": "^2.0.1",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "dependencies": {
     "lru-cache": "^11.2.2",
@@ -52,5 +52,8 @@
   "files": [
     "dist"
   ],
-  "packageManager": "yarn@1.22.22+sha1.ac34549e6aa8e7ead463a7407e1c7390f61a6610"
+  "packageManager": "yarn@1.22.22+sha1.ac34549e6aa8e7ead463a7407e1c7390f61a6610",
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  }
 }

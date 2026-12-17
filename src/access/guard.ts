@@ -1,5 +1,5 @@
 import { AccessArgs, AccessResult, FieldAccess, User } from '@/types'
-import { getIdFromObject } from '@/utils'
+import { getHeader, getIdFromObject } from '@/utils'
 
 export enum Action {
   NONE = 0,
@@ -94,7 +94,7 @@ export class Guard {
         return groups.length > 0
       }
 
-      const selectedUserTenantId = this.args.getCurrentTenant?.(user, headers.cookie)
+      const selectedUserTenantId = this.args.getCurrentTenant?.(user, getHeader(headers, 'cookie'))
       if (selectedUserTenantId && groups.includes(selectedUserTenantId)) {
         groups = [selectedUserTenantId]
       }
@@ -129,7 +129,7 @@ export class Guard {
         }
       }
 
-      const selectedUserTenantId = this.args.getCurrentTenant?.(user, headers.cookie)
+      const selectedUserTenantId = this.args.getCurrentTenant?.(user, getHeader(headers, 'cookie'))
       if (isAdmin) {
         if (selectedUserTenantId) {
           return {
@@ -160,7 +160,7 @@ export class Guard {
     }
 
     return roles.some(role => {
-      const userRoles = (user?.roles ?? []) as string[]
+      const userRoles = ((user as Record<string, unknown> | null)?.roles ?? []) as string[]
       return userRoles.some(individualRole => {
         return individualRole === role
       })
@@ -172,7 +172,8 @@ export class Guard {
       return []
     }
 
-    const userGroups = (user?.[this.args.tenants.arrayField] ?? []) as Group[]
+    const userGroups = ((user as Record<string, unknown> | null)?.[this.args.tenants.arrayField] ??
+      []) as Group[]
     const groups = userGroups.filter(group => this.checkGroup(group, subject, requiredAction))
 
     const arrayGroupField = this.args.tenants.arrayGroupField
