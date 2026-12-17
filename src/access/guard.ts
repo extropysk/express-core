@@ -1,5 +1,5 @@
 import { AccessArgs, AccessResult, FieldAccess, User } from '@/types'
-import { getIdFromObject } from '@/utils'
+import { getHeader, getIdFromObject } from '@/utils'
 
 export enum Action {
   NONE = 0,
@@ -94,7 +94,7 @@ export class Guard {
         return groups.length > 0
       }
 
-      const selectedUserTenantId = this.args.getCurrentTenant?.(user, headers.cookie)
+      const selectedUserTenantId = this.args.getCurrentTenant?.(user, getHeader(headers, 'cookie'))
       if (selectedUserTenantId && groups.includes(selectedUserTenantId)) {
         groups = [selectedUserTenantId]
       }
@@ -129,7 +129,7 @@ export class Guard {
         }
       }
 
-      const selectedUserTenantId = this.args.getCurrentTenant?.(user, headers.cookie)
+      const selectedUserTenantId = this.args.getCurrentTenant?.(user, getHeader(headers, 'cookie'))
       if (isAdmin) {
         if (selectedUserTenantId) {
           return {
