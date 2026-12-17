@@ -5,11 +5,11 @@ export type TypeWithID = {
   id: number | string
 }
 
+// No index signature: generated Payload user interfaces must be assignable to it
 export type User = {
-  [key: string]: unknown
   collection: string
-  email: string
-  id: string
+  email?: string
+  id: number | string
 }
 
 /**

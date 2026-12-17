@@ -160,7 +160,7 @@ export class Guard {
     }
 
     return roles.some(role => {
-      const userRoles = (user?.roles ?? []) as string[]
+      const userRoles = ((user as Record<string, unknown> | null)?.roles ?? []) as string[]
       return userRoles.some(individualRole => {
         return individualRole === role
       })
@@ -172,7 +172,8 @@ export class Guard {
       return []
     }
 
-    const userGroups = (user?.[this.args.tenants.arrayField] ?? []) as Group[]
+    const userGroups = ((user as Record<string, unknown> | null)?.[this.args.tenants.arrayField] ??
+      []) as Group[]
     const groups = userGroups.filter(group => this.checkGroup(group, subject, requiredAction))
 
     const arrayGroupField = this.args.tenants.arrayGroupField
